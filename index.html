@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Before You Go…</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --rose:#e8879a;
+  --rose-light:#f5c6d0;
+  --rose-pale:#fdeef1;
+  --peach:#f4b8a0;
+  --lavender:#c9aee0;
+  --lav-pale:#ece4f8;
+  --cream:#fef8f5;
+  --white:#ffffff;
+  --text:#3d2b35;
+  --text-soft:#7a5c68;
+  --muted:#b08898;
+  --shadow-rose:rgba(220,120,150,0.18);
+  --shadow-soft:rgba(60,20,40,0.08);
+}
+
+html{scroll-behavior:smooth}
+body{
+  min-height:100dvh;
+  background:var(--cream);
+  font-family:'Nunito',sans-serif;
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══ BACKGROUND ════════════════════════════════ */
+.bg{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 10%, #fcd5db55 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 90%, #dcc8f055 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 70% 20%, #fce0cc44 0%, transparent 60%),
+    var(--cream);
+  overflow:hidden;
+}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;will-change:transform}
+.orb1{width:500px;height:500px;background:rgba(248,180,195,0.28);top:-120px;left:-120px;animation:orb-float 22s ease-in-out infinite alternate}
+.orb2{width:400px;height:400px;background:rgba(200,170,230,0.22);bottom:-100px;right:-100px;animation:orb-float 18s ease-in-out infinite alternate-reverse}
+.orb3{width:280px;height:280px;background:rgba(244,184,160,0.20);top:40%;left:55%;animation:orb-float 26s ease-in-out infinite alternate}
+@keyframes orb-float{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(25px,-20px) scale(1.05)}
+  100%{transform:translate(-15px,30px) scale(0.97)}
+}
+.bg::after{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ═══ BACK BUTTON ════════════════════════════════ */
+.back-btn{
+  position:fixed;
+  top:18px;left:18px;
+  z-index:200;
+  display:none;
+  align-items:center;gap:7px;
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1.5px solid rgba(255,255,255,0.9);
+  border-radius:50px;
+  padding:9px 18px 9px 14px;
+  font-family:'Nunito',sans-serif;
+  font-size:13.5px;font-weight:600;
+  color:var(--text-soft);
+  cursor:pointer;
+  box-shadow:0 4px 20px rgba(180,100,130,0.13), 0 1px 4px rgba(0,0,0,0.06);
+  transition:
+    transform 0.22s cubic-bezier(.34,1.56,.64,1),
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    opacity 0.35s ease;
+  opacity:0;
+  transform:translateY(-4px);
+  user-select:none;
+}
+.back-btn.visible{
+  display:flex;
+  opacity:1;
+  transform:translateY(0);
+}
+.back-btn:hover{
+  background:rgba(255,255,255,0.96);
+  box-shadow:0 6px 24px rgba(180,100,130,0.2);
+  transform:translateY(-1px) scale(1.03);
+}
+.back-btn:active{transform:scale(0.95)}
+.back-btn svg{
+  width:16px;height:16px;
+  stroke:var(--rose);stroke-width:2.2;
+  fill:none;stroke-linecap:round;stroke-linejoin:round;
+  flex-shrink:0;
+}
+
+/* ═══ PAGES ══════════════════════════════════════ */
+.page{
+  position:relative;z-index:1;
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:72px 18px 40px;          /* top pad accounts for back btn */
+  opacity:0;pointer-events:none;
+  transition:opacity 0s;
+}
+.page.active{opacity:1;pointer-events:all}
+.page.hidden{display:none}
+
+/* ═══ CARD ═══════════════════════════════════════ */
+.card{
+  background:rgba(255,255,255,0.76);
+  backdrop-filter:blur(24px) saturate(1.4);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid rgba(255,255,255,0.92);
+  border-radius:32px;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,0.8) inset,
+    0 12px 60px var(--shadow-rose),
+    0 4px 16px var(--shadow-soft);
+  padding:48px 38px 42px;
+  max-width:480px;width:100%;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--rose-light),var(--lavender),var(--rose-light),transparent);
+  opacity:.7;
+}
+
+/* ═══ TYPOGRAPHY ═════════════════════════════════ */
+.label{
+  font-size:10.5px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--rose);margin-bottom:22px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.label::before,.label::after{content:'';flex:1;max-width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--rose-light))}
+.label::after{background:linear-gradient(90deg,var(--rose-light),transparent)}
+
+.body-text{
+  font-family:'Playfair Display',serif;
+  font-size:17.5px;line-height:1.85;
+  font-weight:400;color:var(--text);text-align:left;
+}
+.body-text p+p{margin-top:16px}
+.body-text em{font-style:italic;color:var(--rose)}
+
+.divider{
+  display:flex;align-items:center;gap:10px;
+  margin:26px 0;color:var(--rose-light);font-size:13px;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--rose-light))}
+.divider::after{background:linear-gradient(90deg,var(--rose-light),transparent)}
+
+.question{
+  font-family:'Playfair Display',serif;
+  font-size:19px;font-style:italic;
+  color:var(--text-soft);line-height:1.5;margin-bottom:4px;
+}
+.headline{
+  font-family:'Playfair Display',serif;
+  font-size:26px;font-weight:500;line-height:1.3;
+  color:var(--text);margin-bottom:12px;
+}
+.subtext{font-size:15px;color:var(--muted);line-height:1.65}
+
+/* ═══ MAIN BUTTONS ═══════════════════════════════ */
+.btn-row{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+.btn{
+  font-family:'Nunito',sans-serif;font-size:14.5px;font-weight:600;
+  border:none;outline:none;cursor:pointer;
+  border-radius:50px;padding:14px 34px;
+  transition:transform 0.22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease;
+  position:relative;overflow:hidden;will-change:transform;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;border-radius:50px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.22) 0%,transparent 60%);
+  pointer-events:none;
+}
+.btn:active{transform:scale(0.93)!important}
+
+.btn-yes{
+  background:linear-gradient(135deg,#e87fa0 0%,#d0558a 100%);
+  color:#fff;box-shadow:0 4px 20px rgba(216,85,138,0.35);
+}
+.btn-yes:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 28px rgba(216,85,138,0.48)}
+
+.btn-no{
+  background:rgba(255,255,255,0.88);color:var(--muted);
+  border:1.5px solid rgba(220,170,185,0.4);
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+}
+.btn-no:hover{transform:translateY(-2px) scale(1.02);background:#fff}
+
+/* ═══ FLOATING NO ════════════════════════════════ */
+.btn-no-float{
+  position:fixed;z-index:9999;
+  font-family:'Nunito',sans-serif;font-size:14.5px;font-weight:600;
+  border:none;cursor:pointer;border-radius:50px;padding:14px 34px;
+  background:rgba(255,255,255,0.92);color:var(--muted);
+  border:1.5px solid rgba(220,170,185,0.4);
+  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+  transition:top 0.3s cubic-bezier(.4,0,.2,1),left 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══ SEND / WHATSAPP ════════════════════════════ */
+.btn-send{
+  background:linear-gradient(135deg,#25d366,#1aab56);
+  color:#fff;width:100%;
+  box-shadow:0 4px 20px rgba(37,211,102,.3);
+  font-size:15px;padding:16px;border-radius:18px;margin-top:6px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:'Nunito',sans-serif;font-weight:600;
+}
+.btn-send:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(37,211,102,.42)}
+
+.wa-label{font-size:11.5px;color:var(--muted);text-align:left;letter-spacing:.5px;font-weight:500;margin-bottom:8px;margin-top:22px}
+.wa-box{
+  background:rgba(255,255,255,.85);
+  border:1.5px solid rgba(200,160,180,.3);
+  border-radius:16px;padding:14px 18px;
+  width:100%;resize:none;outline:none;
+  font-family:'Nunito',sans-serif;font-size:15px;
+  color:var(--text);line-height:1.55;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.04);
+  min-height:60px;transition:border-color .2s;
+}
+.wa-box:focus{border-color:rgba(200,100,130,.5)}
+
+/* ═══ CHANGE MIND ════════════════════════════════ */
+.btn-changemind{
+  background:linear-gradient(135deg,#e87fa0,#d0558a);
+  color:#fff;box-shadow:0 4px 20px rgba(216,85,138,.35);
+  font-size:15.5px;font-weight:700;
+  padding:16px 28px;border-radius:50px;
+  width:100%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:8px;font-family:'Nunito',sans-serif;
+  animation:heartbeat 2s ease-in-out infinite;
+  position:relative;overflow:hidden;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+}
+.btn-changemind::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,transparent 60%);pointer-events:none;
+}
+.btn-changemind:hover{animation:none;transform:translateY(-3px) scale(1.03);box-shadow:0 10px 32px rgba(216,85,138,.5)}
+.btn-changemind:active{transform:scale(0.94)}
+@keyframes heartbeat{
+  0%,100%{box-shadow:0 4px 20px rgba(216,85,138,.35);transform:scale(1)}
+  14%{transform:scale(1.04)}28%{transform:scale(1)}42%{transform:scale(1.025)}70%{transform:scale(1)}
+}
+
+.change-mind-section{
+  background:linear-gradient(135deg,rgba(253,238,241,.8),rgba(236,228,248,.8));
+  border:1px solid rgba(232,135,154,.22);
+  border-radius:22px;padding:24px 22px;margin-top:4px;
+}
+.change-mind-section p{font-size:14px;color:var(--text-soft);margin-bottom:16px;line-height:1.6;font-style:italic}
+
+.final-text{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:400;line-height:1.8;color:var(--text-soft);
+}
+
+/* ═══ STAGGER ANIMATIONS ════════════════════════ */
+.s0,.s1,.s2,.s3,.s4{opacity:0;transform:translateY(22px)}
+.page.active .s0{animation:rise .6s .05s cubic-bezier(.22,1,.36,1) forwards}
+.page.active .s1{animation:rise .6s .20s cubic-bezier(.22,1,.36,1) forwards}
+.page.active .s2{animation:rise .6s .36s cubic-bezier(.22,1,.36,1) forwards}
+.page.active .s3{animation:rise .6s .54s cubic-bezier(.22,1,.36,1) forwards}
+.page.active .s4{animation:rise .6s .74s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+.page.active .card{animation:card-in .7s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes card-in{
+  from{opacity:0;transform:translateY(36px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+
+/* ═══ EMOJI ICONS ════════════════════════════════ */
+.big-icon{font-size:58px;display:block;margin-bottom:14px;line-height:1}
+.icon-happy{animation:pop-in .65s cubic-bezier(.34,1.56,.64,1) .1s both, pulse-soft 3s 1s ease-in-out infinite}
+.icon-sad  {animation:pop-in .65s cubic-bezier(.34,1.56,.64,1) .1s both, wobble 2.6s .8s ease-in-out infinite}
+.icon-plane{animation:pop-in .65s cubic-bezier(.34,1.56,.64,1) .1s both, float-plane 4s 1s ease-in-out infinite}
+@keyframes pop-in{from{opacity:0;transform:scale(.3) rotate(-15deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes pulse-soft{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes wobble{
+  0%,100%{transform:rotate(0) scale(1)}
+  20%{transform:rotate(-12deg) scale(1.06)}
+  40%{transform:rotate(9deg) scale(1)}
+  60%{transform:rotate(-6deg) scale(1.04)}
+  80%{transform:rotate(5deg) scale(1)}
+}
+@keyframes float-plane{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-9px) rotate(4deg)}
+}
+
+/* ═══ PARTICLES ══════════════════════════════════ */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.particle{
+  position:absolute;
+  animation:p-fly var(--dur,1.5s) var(--delay,0s) ease-out forwards;
+  font-size:var(--size,20px);left:var(--x,50%);top:var(--y,50%);
+}
+@keyframes p-fly{
+  0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
+  100%{opacity:0;transform:translate(var(--tx,0),var(--ty,-100px)) scale(var(--sc,1.3)) rotate(var(--rot,20deg))}
+}
+
+/* ═══ HINT TOAST ═════════════════════════════════ */
+.dodge-toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  font-size:13px;color:var(--text-soft);
+  background:rgba(255,255,255,.9);
+  border:1px solid rgba(220,170,185,.35);
+  border-radius:22px;padding:8px 18px;
+  pointer-events:none;z-index:9999;
+  opacity:0;transition:opacity .35s;
+  backdrop-filter:blur(8px);
+  box-shadow:0 4px 16px rgba(0,0,0,.08);
+  white-space:nowrap;
+}
+.dodge-toast.show{opacity:1}
+
+/* ═══ MOBILE ══════════════════════════════════════ */
+@media(max-width:420px){
+  .card{padding:36px 22px 32px;border-radius:26px}
+  .body-text{font-size:16.5px}
+  .headline{font-size:22px}
+  .big-icon{font-size:50px}
+  .btn{padding:13px 28px}
+  .back-btn{top:14px;left:14px;padding:8px 14px 8px 12px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+</div>
+
+<!-- ═══ GLOBAL BACK BUTTON (hidden on page1) ══════ -->
+<button class="back-btn" id="back-btn" onclick="goBack()">
+  <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  Back
+</button>
+
+<div id="particles"></div>
+<div id="dodge-toast" class="dodge-toast">Almost there… keep trying 😏</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1 — MAIN MESSAGE
+════════════════════════════════════════════════ -->
+<div class="page active" id="page1">
+  <div class="card">
+    <p class="label s0">a little note for you</p>
+    <div class="body-text s1">
+      <p>I know you're going back home… and I can feel how much your heart has been longing for it. You needed this break, and honestly, you deserve every bit of it.</p>
+      <p>I know how much you miss your strict <em>"Hitler" mom</em>, your favourite dad, that irritating brother who still means the world to you… and even the weather of your hometown.</p>
+      <p>And I know… somewhere, a part of you might even miss Chennai a little.</p>
+      <p>I don't know if you'll miss me… but I know I'll miss you. <em>Quietly, in all the little moments.</em></p>
+      <p>You know I'm not always the best at listening the way you want me to… but this time, I really want to get it right.</p>
+      <p>So… I just need your permission for one thing.</p>
+    </div>
+    <div class="divider s2">✦</div>
+    <p class="question s3">Can I come with you or drop you at the airport?</p>
+    <div class="btn-row s4">
+      <button class="btn btn-yes" onclick="goYes()">Yes ✈️</button>
+      <button class="btn btn-no"  onclick="goNo()">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2 — YES
+════════════════════════════════════════════════ -->
+<div class="page hidden" id="page2">
+  <div class="card">
+    <span class="big-icon icon-happy s0">🥰</span>
+    <h2 class="headline s1">Yayyy! That made me really happy.</h2>
+    <p class="subtext s2">Please tell him immediately — he's probably checking his phone right now.</p>
+    <div class="divider s3">✦</div>
+    <div class="s3">
+      <p class="wa-label">Your message to him</p>
+      <textarea class="wa-box" id="wa-msg" rows="2">Ok you can come 😊</textarea>
+    </div>
+    <div class="s4">
+      <button class="btn btn-send" onclick="sendWhatsApp()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.373 0 12c0 2.117.549 4.107 1.51 5.845L.057 23.885a.75.75 0 0 0 .921.921l6.04-1.453A11.952 11.952 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a10 10 0 0 1-5.117-1.407l-.367-.218-3.797.913.913-3.798-.218-.366A10 10 0 1 1 12 22z"/></svg>
+        Send on WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 3 — NO (dodge game)
+════════════════════════════════════════════════ -->
+<div class="page hidden" id="page3">
+  <div class="card">
+    <span class="big-icon icon-sad s0">🥺</span>
+    <h2 class="headline s1">He's just a poor guy…</h2>
+    <p class="subtext s2">Please take him with you to the airport… <em>pleeeeeeaseeee</em></p>
+    <div class="divider s3">✦</div>
+    <p class="question s3" style="font-size:17px">One last chance?</p>
+    <div class="btn-row s4" id="p3-btn-row">
+      <button class="btn btn-yes" onclick="goYes()">Yes ❤️</button>
+      <button class="btn btn-no"  id="no-static" onclick="firstNo()">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 4 — FINAL (respect + change-mind)
+════════════════════════════════════════════════ -->
+<div class="page hidden" id="page4">
+  <div class="card">
+    <span class="big-icon icon-plane s0">✈️</span>
+    <div class="final-text s1">
+      <p>I respect your decision.</p>
+      <p style="margin-top:8px">Have a safe journey.</p>
+    </div>
+    <div class="divider s2">✦</div>
+    <div class="change-mind-section s3">
+      <p>Just in case you change your mind…</p>
+      <button class="btn-changemind" onclick="goYes()">Ok come ❤️</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ STATE ═════════════════════════════════════ */
+let noCount    = 0;
+const MAX_DODGE = 5;
+let floatBtn   = null;
+let toastTimer = null;
+
+// history stack — tracks where we came from
+const history  = [];
+const PREV = {
+  page2: 'page1',
+  page3: 'page1',
+  page4: 'page3'
+};
+
+/* ═══ BACK BUTTON VISIBILITY ════════════════════ */
+function updateBackBtn(pageId){
+  const btn = document.getElementById('back-btn');
+  if(pageId === 'page1'){
+    btn.classList.remove('visible');
+  } else {
+    // small delay so it appears after card animates in
+    setTimeout(()=>btn.classList.add('visible'), 200);
+  }
+}
+
+function goBack(){
+  const prev = history.pop();
+  if(!prev) return;
+  cleanupFloat();
+  hideToast();
+  noCount = 0;
+
+  // reset no-static visibility if going back to page3
+  const ns = document.getElementById('no-static');
+  if(ns) ns.style.visibility = '';
+
+  _show(prev, false); // false = don't push to history
+}
+
+/* ═══ PAGE TRANSITION ═══════════════════════════ */
+function show(id){
+  _show(id, true);
+}
+
+function _show(id, pushHistory){
+  // find current active page
+  const current = document.querySelector('.page.active');
+  if(pushHistory && current){
+    history.push(current.id);
+  }
+
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.remove('active');
+    setTimeout(()=>{ if(!p.classList.contains('active')) p.classList.add('hidden'); }, 50);
+  });
+
+  const next = document.getElementById(id);
+  next.classList.remove('hidden');
+
+  next.querySelectorAll('.s0,.s1,.s2,.s3,.s4,.card').forEach(el=>{
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    next.classList.add('active');
+    updateBackBtn(id);
+  }));
+}
+
+/* ═══ PARTICLES ════════════════════════════════ */
+function burst(n, emojis){
+  emojis = emojis || ['❤️','🌸','✨','💕','🩷'];
+  const c  = document.getElementById('particles');
+  const cx = window.innerWidth/2, cy = window.innerHeight/2;
+  for(let i=0;i<n;i++){
+    const el = document.createElement('span');
+    el.className = 'particle';
+    const angle = (i/n)*360 + Math.random()*22;
+    const dist  = 80 + Math.random()*180;
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.cssText +=
+      '--x:'+(cx+(Math.random()-.5)*240)+'px;'+
+      '--y:'+(cy+(Math.random()-.5)*120)+'px;'+
+      '--tx:'+Math.cos(angle*Math.PI/180)*dist+'px;'+
+      '--ty:'+(-60-Math.random()*180)+'px;'+
+      '--dur:'+(1.2+Math.random()*.9)+'s;'+
+      '--delay:'+(Math.random()*.55)+'s;'+
+      '--size:'+(15+Math.random()*20)+'px;'+
+      '--sc:'+(1.1+Math.random()*.7)+';'+
+      '--rot:'+(Math.random()-.5)*70+'deg;';
+    c.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+/* ═══ ACTIONS ══════════════════════════════════ */
+function goYes(){
+  cleanupFloat();
+  hideToast();
+  burst(18);
+  setTimeout(()=>burst(10,['🌟','💖','🌷','✨','🎉']),320);
+  show('page2');
+}
+
+function goNo(){
+  show('page3');
+  noCount = 0;
+}
+
+function firstNo(){
+  document.getElementById('no-static').style.visibility = 'hidden';
+  setupFloatBtn();
+}
+
+function setupFloatBtn(){
+  if(floatBtn) floatBtn.remove();
+  floatBtn = document.createElement('button');
+  floatBtn.className = 'btn-no-float';
+  floatBtn.textContent = 'No';
+
+  const orig = document.getElementById('no-static');
+  const rect  = orig
+    ? orig.getBoundingClientRect()
+    : {top:window.innerHeight/2, left:window.innerWidth/2, width:90};
+  floatBtn.style.top   = rect.top  + 'px';
+  floatBtn.style.left  = rect.left + 'px';
+  floatBtn.style.width = rect.width + 'px';
+
+  floatBtn.addEventListener('click', handleNoFloat);
+  document.body.appendChild(floatBtn);
+  setTimeout(dodgeFloat, 100);
+}
+
+function handleNoFloat(){
+  noCount++;
+  if(noCount >= MAX_DODGE){
+    cleanupFloat();
+    hideToast();
+    show('page4');
+  } else {
+    dodgeFloat();
+    if(noCount >= 2) showToast();
+  }
+}
+
+function dodgeFloat(){
+  const m  = 16;
+  const bw = floatBtn.offsetWidth  || 90;
+  const bh = floatBtn.offsetHeight || 48;
+  floatBtn.style.left = (m + Math.random()*(window.innerWidth  - bw - m*2)) + 'px';
+  floatBtn.style.top  = (m + Math.random()*(window.innerHeight - bh - m*2)) + 'px';
+}
+
+function cleanupFloat(){
+  if(floatBtn){ floatBtn.remove(); floatBtn = null; }
+  const orig = document.getElementById('no-static');
+  if(orig) orig.style.visibility = '';
+}
+
+function showToast(){
+  const t = document.getElementById('dodge-toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function hideToast(){
+  document.getElementById('dodge-toast').classList.remove('show');
+}
+
+/* ═══ WHATSAPP ═════════════════════════════════ */
+function sendWhatsApp(){
+  const msg = document.getElementById('wa-msg').value.trim() || 'Ok you can come 😊';
+  window.open('https://wa.me/919677700601?text='+encodeURIComponent(msg), '_blank');
+}
+</script>
+</body>
+</html>
